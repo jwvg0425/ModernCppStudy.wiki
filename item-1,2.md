@@ -1,6 +1,23 @@
 
 # Item 1,2
 
+## parameter와 argument의 차이
+
+parameter(매개 변수)는 함수의 선언에 쓰이는 형식인수를 지칭하는 말이고, argument(인자)는 함수를 호출할 때 실질적으로 들어가는 실인수를 지칭하는 말이다.
+
+예시 코드
+
+```C++
+void f(int a, int b); //a와 b는 parameter이다.
+
+int main()
+{
+    int k = 5;
+
+    f(k,3); //여기서 실제 함수 호출에 들어간 k와 3은 argument이다.
+}
+
+```
 
 ## lvalue, rvalue
 
@@ -97,7 +114,14 @@ int&& val = sum(3,4);
 std::cout << val << std::endl;
 ```
 
-이런식으로 rvalue reference에 의해 유지되는 값을 xvalue ( "eXpiring" value - 다 죽어가는 값 )라고 부른다.
+이런식으로 rvalue reference에 의해 유지되는 값을 xvalue ( "eXpiring" value - 다 죽어가는 값 )라고 부른다. rvalue reference에 의해 유지되어 이름이 있는 이런 변수는 lvalue(glvalue)로 취급된다. 즉, 주소를 취할 수 있다.
+
+```C++
+int&& val = sum(3,4);
+int* pVal = &val;
+
+std::cout << *pVal << std::endl; //7 출력.
+```
 
 당장 이런 예제만 봐서는 rvalue reference의 필요성을 느끼기 힘들다. rvalue reference의 필요성은 move semantics에서 뚜렷하게 드러난다.
 
@@ -184,6 +208,79 @@ d = std::move(c); //c를 d로 이동. 이제 c는 의미없음.
 
 C++에서 template, auto, decltype에서 타입 추론이 일어난다. 각각에서 어떤 식으로 타입 추론이 일어나는지 살펴보자.
 
-template에서의 타입 추론
-===
+### template에서의 타입 추론
 
+```C++
+template<typename T>
+void f(ParamType param);
+
+f(expr); // expr로부터 ParamType과 T를 추론해내서 동작한다.
+```
+
+위와 같은 형태의 함수 템플릿을 바탕으로 두 개의 타입 T와 ParamType이 어떻게 추론되는지 살펴볼 것이다. 이 때 크게 3가지 경우로 나누어 살펴볼 수 있다.
+
+ - ParamType이 포인터이거나 참조 타입이지만 전역 참조(universal reference)는 아닌 경우
+ - ParamType이 전역 참조인 경우
+ - ParamType이 참조도 포인터도 아닌 경우
+
+#### Case 1. ParamType이 포인터이거나 참조 타입이지만 전역 참조는 아닌 경우
+
+ 이 경우 타입 추론은 다음과 같이 동작한다.
+
+ - expr의 타입이 참조(lvalue reference든 rvalue reference든)라면 참조 부분은 무시한다.
+ - 이 때 T를 결정하기 위해 ParamType과 expr의 타입을 패턴 매칭한다.
+
+예를 들어 template 함수가 아래와 같은 형태로 선언되어 있다고 하자.
+```C++
+template<typename T>
+void f(T& param); //param이 참조형인 경우
+
+int x = 27;
+const int cx = x;
+const int& crx = x;
+int&& rrx = 27;
+const int&& crrx = 27;
+```
+
+위와 같이 변수와 함수가 선언되어있다고 할 때 각 변수에 대한 함수 호출의 결과 추론되는 타입은 아래와 같다.
+
+```C++
+f(x); // T는 int, 매개 변수(parameter)의 타입은 int&로 추론된다.
+f(cx); // T는 const int, 매개 변수의 타입은 const int&로 추론된다.
+f(crx); // T는 const int, 매개 변수의 타입은 const int&로 추론된다.
+f(rrx); // T는 int, 매개 변수의 타입은 int&로 추론된다.
+f(crrx); // T는 const int, 매개 변수의 타입은 const int&로 추론된다.
+```
+
+위 예제에서 볼 수 있듯이 참조형의 경우 그게 lvalue reference든 rvalue reference든 상관없이 일관성있게 참조는 무시한 후 타입을 추론하는 것을 알 수 있다.
+
+T타입에 상수성이 붙은 경우에도 별반 다를 바 없이 동작한다.
+
+```C++
+template<typename T>
+void f(const T& param);
+
+f(x); // T는 int, 매개 변수의 타입은 const int&이다.
+f(cx); // T는 int, 매개 변수의 타입은 const int&이다.
+f(rx); // T는 int, 매개 변수의 타입은 const int&이다.
+```
+
+함수의 인자 param이 참조형이 아니라 포인터 타입이라고 해도 이는 동일하게 동작한다.
+
+```C++
+template<typename T>
+void f(T* param);
+
+const int px = &x;
+
+f(&x); //T는 int, 매개 변수의 타입은 int* 이다.
+f(px); //T는 const int, 매개 변수의 타입은 const int* 이다.
+```
+
+#### Case 2. ParamType이 전역 참조인 경우
+
+
+
+#### Case 3. ParamType이 참조도 포인터도 아닌 경우
+
+### auto에서의 타입 추론
