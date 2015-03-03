@@ -279,8 +279,158 @@ f(px); //T는 const int, 매개 변수의 타입은 const int* 이다.
 
 #### Case 2. ParamType이 전역 참조인 경우
 
+ 전역 참조 매개변수를 갖고 있는 템플릿 함수는 매개변수를 T&&형태로 선언한다. 형태는 rvalue reference와 동일하지만 lvalue가 인자로 넘어갈 때 rvalue reference랑은 다르게 동작한다.
 
+ 정확한 타입 추론 과정은 다음과 같다.
+
+ - 만약 expr이 lvalue라면, T와 ParamType은 모두 lvalue reference로 추론된다. 
+ - 만약 expr이 rvalue라면, Case1의 규칙과 동일한 규칙이 적용된다.
+
+ 예시를 통해 살펴보자.
+
+```C++
+template<typename T>
+void f(T&& param);
+
+int x = 27;
+const int cx = x;
+const int& crx = x;
+int&& rrx = 27;
+const int&& crrx = 27;
+
+f(x); //x가 lvalue이므로 T는 int&가 된다. 매개 변수의 타입도 마찬가지로 int&.
+f(cx); //cx가 lvalue이므로 T는 const int&가 된다. 매개 변수의 타입도 마찬가지.
+f(crx); //crx가 lvalue이므로 T는 const int&가 된다. 매개 변수의 타입도 마찬가지.
+f(rrx); //rrx는 rvalue reference지만, 참조 타입이며 
+        //이름이 있는 rvalue reference는 lvalue 취급을 받는다.
+        //따라서 위와 마찬가지로 T는 int&가 되며, 매개 변수의 타입도 마찬가지로 int&.
+f(crrx); //crrx역시 마찬가지다. T는 const int&가 되며 매개 변수의 타입도 마찬가지다.
+f(27); //27은 rvalue이다. 따라서 T는 int이며, 매개 변수의 타입은 int&&가 된다.
+```
 
 #### Case 3. ParamType이 참조도 포인터도 아닌 경우
 
+이 경우는 값에 의한 전달이 일어나는 경우이다.
+
+```C++
+template <typename T>
+void f(T param);
+```
+
+이 때에는 case1에서 처럼 expr의 타입이 참조라면 참조 부분은 무시한다.참조 부분을 무시한 후에는 const, volatile같은 형식 지정자도 모두 무시한다. 값에 의한 전달의 경우 param은 원래 expr과는 완전히 다른 개체이기 때문에 cx,rx 등의 타입이 param이 수정될 수 있는 지의 여부에 영향을 끼칠 수 없다. 따라서 const, volatile같은 형식 지정자는 모두 무시된다.
+
+```C++
+f(x); //T와 매개변수의 타입은 모두 int다.
+f(cx); //역시 마찬가지로 둘다 int.
+f(rx); //역시 마찬가지로 둘다 int.
+```
+
+포인터 타입의 경우 해당 포인터가 가리키는 개체에 대한 상수성은 보존된다. 단, 포인터 자체의 상수성은 보존되지 않는다.
+
+```C++
+const int* pa = a;
+const int* const pa2 = a; 
+
+f(pa); // T와 매개 변수의 타입은 모두 const int*이다.
+f(pa2); //마찬가지로 T와 매개 변수의 타입은 const int*가 된다.
+```
+
+##### 배열 타입과 포인터 타입의 차이
+
+배열과 포인터 타입은 서로 호환될 뿐 결코 같은 타입이 아니다. 하지만 값에 의한 전달의 경우 타입 추론시 타입을 포인터로 추론한다.
+
+```C++
+const char name[] = "J. P. Briggs"; // const char[13] 타입
+const char* ptrToName = name; // 포인터로 배열을 가리킬 수 있다.
+
+template<typename T>
+void f(T param);
+
+f(name); //이 경우 T의 타입은 const char*로 추론된다.
+```
+
+하지만 템플릿에서 인자의 타입이 참조형인 경우 이야기는 달라진다. 배열을 참조할 수 있기 때문에 이 경우 T의 타입은 포인터로 추론되지 않는다.
+
+```C++
+template<typename T>
+void f(T& param);
+
+f(name); // T의 타입은 const char[13].
+         // 매개 변수의 타입은 const char(&)[13] (배열의 참조)으로 추론된다.
+```
+
+템플릿이 전역 참조인 경우는 어떨까? 위 case 2에 언급된 것과 거의 같은 과정을 거친다. 배열 자체는 lvalue이므로 T의 타입과 매개 변수의 타입 모두 참조형으로 추론된다.
+
+```C++
+template<typename T>
+void f(T&& param);
+
+f(name); // T의 타입과 매개 변수의 타입 모두 const char(&)[13].
+```
+
+함수 타입 역시 포인터로 가리킬 수 있다. 함수 포인터로 함수를 가리키는 부분은 배열을 포인터로 가리키는 경우와 거의 동일하게 다룰 수 있다. 타입 추론 규칙도 비슷.
+
+```C++
+template<typename T>
+void f1(T param);
+
+template<typename T>
+void f2(T& param);
+
+template<typename T>
+void f3(T&& param);
+
+void func();
+
+f1(func); // 이 경우 매개변수 타입과 T 타입 모두 void(*)()로 추론된다.
+f2(func); // 이 경우 T는 void(), 매개 변수는 void(&)()로 추론된다.
+f3(func); // 이 경우 둘 모두 void(&)()로 추론.
+```
+
 ### auto에서의 타입 추론
+
+auto와 템플릿에서의 타입 추론은 한 가지 특이한 예외를 제회하면 사실상 동일하다.
+
+auto와 템플릿의 타입 추론이 다른 부분은 uniform initialization과 관련된 부분이다.
+C++11에서 어떤 변수를 초기화하는 방법은 4가지가 존재한다.
+
+```C++
+int x1 =27;
+int x2(27);
+int x3 = { 27 }; //uniform initialization
+int x4{ 27 }; //uniform initialization
+```
+아래 uniform initialization과 관련하여 타입 추론에 대한 예외가 발생한다.
+
+```C++
+auto x1 = 27; // int 타입으로 추론된다.
+auto x2(27); //마찬가지
+auto x3 = { 27 }; // std::initializer_list<int> 타입으로 추론된다.
+auto x4{ 27 }; // 마찬가지.
+```
+auto로 선언된 변수의 이니셜라이저가 중괄호로 감싼 형태면, 타입은 std::initializer_list로 추론된다. 중괄호 안의 타입의 값이 다른 경우처럼 적합한 타입을 추론할 수 없는 경우 에러를 내뱉는다.
+
+하지만 템플릿의 경우 이와 같이 사용할 경우 타입 추론은 실패한다.
+
+```C++
+
+auto x = {11, 23, 9}; // 가능. std::initializer_list<int>로 추론.
+auto& x2 = {11, 23, 9}; // 가능. std::initializer_list<int>&로 추론.
+auto&& x3 = {11, 23, 9}; // 가능. std::initializer_list<int>&&로 추론.
+
+template<typename T>
+void f(T param);
+
+template<typename T>
+void f2(T& param);
+
+template<typename T>
+void f3(T&& param);
+
+//템플릿은 어느 경우에도 추론할 수 없다.
+f({ 11, 23, 9 });
+f2({ 11, 23, 9});
+f3({ 11, 23, 9});
+```
+
+이 경우만이 템플릿과 auto의 유일한 차이. 중괄호 이니셜라이저에 대해 auto는 std::initializer_list를 추론해내지만 템플릿은 이를 추론해내지 못한다.
