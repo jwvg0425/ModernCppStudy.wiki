@@ -13,7 +13,7 @@ auto vb2 = vb[2]; //vb2의 타입은 bool이겠지?
 
 ## 명시적 타입 초기화 기법
 
- C++ 고수 Scott Meyers는 이 기법을 명시적 타입 초기화 기법(the explicitly typed initializer idiom)이라는 세련된 이름으로 부른다. 이름은 거창한데 내용은 사실 별 거 없고 간단하다. static_cast를 이용해 [[proxy class]]같이 의도치 않은 타입 추론이 일어나게 만드는 녀석들을 어떻게 추론해야할 지 친절히 가르쳐주는 것이다.
+ C++계의 공인된 초고수 Scott Meyers는 이 기법을 명시적 타입 초기화 기법(the explicitly typed initializer idiom)이라는 세련된 이름으로 부른다. 이름은 거창한데 내용은 사실 별 거 없고 간단하다. static_cast를 이용해 [[proxy class]]같이 의도치 않은 타입 추론이 일어나게 만드는 녀석들을 어떻게 추론해야할 지 친절히 가르쳐주는 것이다.
 
 ```C++
 std::vector<bool> vb;
