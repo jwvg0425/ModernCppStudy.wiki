@@ -14,3 +14,8 @@ Modern C++을 스터디한 내용을 정리한 자료입니다.
 [[std::forward]]  
 [[Closure]]  
 [[proxy class]]  
+
+### 교수님이 공부해보라고 하신 것들
+
+[[typelist]]  
+[[template 특수화]]  
