@@ -92,9 +92,15 @@ std::vector<int> v;
 authAndAccess(v,5) = 10; // 이제 c[i]의 타입 그대로 int&를 리턴한다!
 ```
 
-하지만 아직도 문제가 있다. 위 템플릿 함수에서, c는 Container& 타입이다. 만약 이 함수에 좌측값인 컨테이너가 아니라 우측 값인 컨테이너를 넘기면 어떻게 될까? 예를 들자면 아래와 같은 상황이 있을 수 있다.
+하지만 아직도 문제가 있다. 위 템플릿 함수에서, c는 Container& 타입이다. 만약 이 함수에 좌측값인 컨테이너가 아니라 우측 값인 컨테이너를 넘기고 싶을 땐 어떻게 해야될까? 일단 T&로는 우측값을 받을 수 없다. 우측값을 이용하기 위해 Container&가 아니라 Container&&라고 universal reference를 이용해도 아래와 같은 문제가 생긴다.
 
 ```C++
+template<typename Container, typename Index>
+decltype(auto) authAndAccess(Container“& c, Index i)
+{
+    authenticateUser();
+    return c[i];
+}
 class Enemy;
 std::queue<Enemy> makeEnemyQueue();
 
@@ -103,7 +109,7 @@ auto firstEnemy = authAndAccess(makeEnemyQueue(), 0);
 ```
 c에 넘어온 makeEnemyQueue()는 우측값이며, 따라서 이 문장이 끝나면 사라지는 임시 객체이다. 문제는 이 경우 c[i]가 임시 객체 내부의 한 요소를 가리키고 있으므로, 해당 문장이 끝난 후 firstEnemy는 dangling pointer가 되어버린다. 이 문제를 해결하기 위해서 인자로 좌측값 레퍼런스와 우측값 레퍼런스를 받는 두 개의 함수를 각각 만드는 방법도 있지만, 이건 유지 보수 측면에서 비용이 높다.
 
-여기에 [[std::forward]]와 universal reference를 이용해서 인자로 넘어온 컨테이너가 lvalue인 경우, rvalue인 경우 모두에 대해 정상 동작하게 만들 수 있다.
+여기에 [[std::forward]]까지 이용해서 인자로 넘어온 컨테이너가 lvalue인 경우, rvalue인 경우 모두에 대해 정상 동작하게 만들 수 있다.
 
 ```C++
 //C++ 14
