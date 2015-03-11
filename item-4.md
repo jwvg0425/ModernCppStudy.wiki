@@ -70,7 +70,7 @@ boost 라이브러리를 이용하면 런타임에도 정확한 타입 정보를
 
 ```C++
 #include <boost/type_index.hpp>
-using boost::typeindex;
+using boost::typeindex::type_id_with_cvr;
 
 int i = 0;
 const int a = 3;
