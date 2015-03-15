@@ -1,0 +1,1 @@
+# 0과 NULL보다는 nullptr을 써라
