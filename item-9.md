@@ -1,0 +1,1 @@
+#typedef보다는 별칭 선언(alias declaration)을 써라
