@@ -77,4 +77,75 @@ enum Color; //전방선언 불가!
 enum class Color; // 전방선언 가능!
 ```
 
-사실 C++11에서는 unscoped enum도 전방 선언이 가능하다. 다만 unscoped enum은 약간의 추가적인 작업이 필요하다. 
+사실 C++11에서는 unscoped enum도 전방 선언이 가능하다. 다만 unscoped enum은 약간의 추가적인 작업이 필요하다. 왜냐하면, C++의 모든 enum은 내부적으로 컴파일러가 결정하는 숨겨진 타입(underlying type)이 있기 때문이다.  예를 들어서 ```enum Color { BLACK, WHITE, RED }; ```라는 enum이 있다고 하자. 컴파일러는 내부적으로 이 enum의 숨겨진 타입을 char로 설정할 것이다. 1바이트면 저걸 표현하는데 충분하니까.
+
+```C++
+enum Status 
+{
+    GOOD = 0,
+    FAILED = 1,
+    INCOMPLETE = 100,
+    CORRUPT = 200,
+    INDETERMINATE = 0xFFFFFFFF
+};
+```
+
+반면 enum에 위 코드처럼 char 형으로는 충분하지 않을 만큼 넓은 범위의 값이 들어간다면 컴파일러는 이 타입을 표현할 수 있을만큼 충분히 큰 정수형의 타입으로 설정할 것이다.
+
+ 이 숨겨진 타입이 C++ 98에서 scoped enum을 전방선언할 수 없는 이유다. 컴파일러는 최적화를 위해 enum의 숨겨진 타입을 결정해야만 하는데, 전방선언된 것만 가지고는 해당 enum의 숨겨진 타입이 뭔지를 알 수가 없으니 에러가 나는 것이다. 이런 전방 선언이 불가능하다는 문제점 때문에, 해당 enum의 값이 조금만 바뀌어도 그 enum을 쓰는 모든 파일을 다 다시 컴파일해야 하는 사태가 벌어져 컴파일하는데 걸리는 시간이 굉장히 늘어나버린다.
+
+ 하지만 해당 enum을 쓰기 전에 컴파일러가 그 enum의 숨겨진 실제 타입이 뭔지를 파악할 수만 있다면 이런 일은 벌어지지 않을 것이다. C++11의 scoped enum은 숨겨진 타입이 뭔지 항상 알려져 있다.
+
+```C++
+enum class Status; //기본적으로 int
+```
+
+scoped enum의 경우 기본적으로 int 타입으로 다뤄진다. 이게 마음에 안든다면 직접 타입을 명시해줄 수도 있다.
+
+```C++
+enum class Status : std::uint32_t; // underlying type은 std::uint32_t가 됨
+```
+
+ C++11에서는 unscoped enum에 대해서도 직접 타입을 지정해줄 수 있다. 그리고 이렇게 할 경우 scoped enum도 전방 선언이 가능해진다(컴파일러가 enum을 쓰기 전에 해당 enum의 숨겨진 실제 타입이 뭔지 알 수 있게 되므로).
+
+```C++
+enum Color : std::uint8_t; //unscoped enum을 전방선언!
+```
+
+타입 설정은 전방 선언할 때 뿐만이 아니라 enum 정의할 때에도 사용 가능하다(당연한 거지만).
+
+```C++
+enum class Status : std::uint32_t
+{
+    GOOD = 0,
+    FAILED = 1,
+    ...
+}
+```
+
+###unscoped enum이 더 유용한 경우
+
+타입 체킹이 엄격한게 scoped enum의 장점이라고 했지만, 가끔씩 이게 코딩할 때 굉장한 짜증을 유발하는 경우가 있다. 바로 아래와 같은 경우.
+
+```C++
+//사용자 정보를 저장하는 타입
+using UserInfo =
+   std::tuple<std::string,  //이름
+              std::string,  //email
+              std::size_t>; //평판(reputation)
+
+UserInfo uInfo;
+
+enum Fields { uiName, uiEmail, uiReputation };
+enum class CFields { name, email, reputation };
+
+// 암시적 변환에 의해 값을 쉽게 가져옴
+auto value1 = std::get<uiEmail>(uInfo); 
+
+// 명시적으로 변환해줘야 함. 끔찍하다.
+auto value2 = 
+    std::get<static_cast<std::size_t>(cFields::email)>(uInfo);
+```
+
+enum의 경우 이런식으로 사용하는 일이 많은데 scoped enum을 이용하면 일일히 static_cast를 해줘야하니 굉장히 끔찍해진다.
+
