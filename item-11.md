@@ -1,0 +1,1 @@
+#정의하지 않기보단 deleted function
