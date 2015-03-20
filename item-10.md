@@ -149,3 +149,32 @@ auto value2 =
 
 enum의 경우 이런식으로 사용하는 일이 많은데 scoped enum을 이용하면 일일히 static_cast를 해줘야하니 굉장히 끔찍해진다.
 
+이 때, std::get이 템플릿이라는 것에 주의해보자. 템플릿의 인자(<>안에 들어가는 녀석들) **컴파일 타임동안에** 결정되어야만 한다. 템플릿의 특성상 컴파일 타임에 코드가 구체화되어야하는데, 이렇게 구체화를 하기 위해선 당연히 코드를 구체화하기 위한 인자들을 모두 알고 있어야할 것이다.
+
+ 즉, static_cast<std::size_t>(cFields::email)은 컴파일 타임동안에 계산되는 값이어야하기 때문에 constexpr 함수([[item 15]] 참조 - 간단히 말해 컴파일 타임에 결과값을 계산할 수 있음을 보장하는 함수)로 표현할 수 있을 것이다. 또 이 함수는 어떤 예외도 발생시키지 않으므로 noexcept([[item 14]] 참조) 설정도 해주어야할 것이다.
+
+```C++
+//C++11 스타일.
+//std::underlying_type<E>::type은 underlying type을 알려주는 type traits
+template<typename E>
+constexpr typename std::underlying_type<E>::type
+    toUType(E enumerator) noexcept
+{
+    return static_cast<typename std::underlying_type<E>::type>(enumerator);
+}
+
+//C++14 스타일
+template <typename E>
+constexpr auto toUType(E enumerator) noexcept
+{
+    return static_cast<std::underlying_type_t<E>>(enumerator);
+}
+```
+
+이 함수 toUType을 이용하면 컴파일 타임에 해당 열거형의 값을 그 열거형의 숨겨진 실제 타입으로 변환한 값을 반환해준다. 이걸 템플릿의 인자로 받아 넣으면 조금은 더 편하게 쓸 수 있다. 이건 모든 열거형에 대해 일반화된 함수기 때문에(리턴 타입까지 일반화돼서 각 열거형에 맞춰 다른 리턴 타입을 가진다) 이대로 복사해서 가져다써도 된다.
+
+```C++
+auto val = std::get<toUType(cFields::email)>(uInfo);
+```
+
+여전히 몇글자 더 써야하긴 하지만 어쨌든 static_cast를 쓰는 것보다는 편해졌다. 물론 이렇게 해도 함수를 써야만하니 unscoped enum에 비해 조금 불편하긴 하다. 그래도 위에서 언급한 scoped enum의 많은 장점들을 생각해보면 약간의 불편함을 감수하고서라도 scoped enum을 쓰는 편이 더 나을 것이다.
