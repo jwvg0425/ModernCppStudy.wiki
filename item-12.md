@@ -34,7 +34,7 @@ w.doWork(); // w는 lvalue이므로 doWork() &가 호출.
 makeWidget().doWork(); //makeWidget()의 리턴값은 rvalue이므로 doWork() &&가 호출.
 ```
 
- 그리 어려운 개념은 아니니 아마 이해하기 어렵진 않을 것이다. 글의 후반부에서 이 개념을 다시 한 번 상세하게 짚고 넘어갈 것이다.
+ 그리 복잡한 개념은 아니니 아마 이해하기 어렵진 않을 것이다. 글의 후반부에서 이 개념을 다시 한 번 상세하게 짚고 넘어갈 것이다.
 
 ## override
 
@@ -62,10 +62,10 @@ public:
 
 얼핏 보기엔 Derived의 4개 함수가 제대로 오버라이딩이 될 것 같지만 실제로는 그렇지 않다. Derived의 4개 함수 전부 실제로는 오버라이딩이 되지 않은 상황이다. 하나씩 살펴보자.
 
- - mf1은 Base에서 const였는데, Derived에서는 그렇지 않다. 즉 **상수성**이 다르다.
- - mf2는 Base에서는 int를 인자로 받는데, Derived에서는 unsigend int를 받는다. 즉 **매개변수의 타입**이 다르다.
- - mf3은 Base에서 lvalue로 지정되어있는데, Derived에서는 rvalue로 지정되어있다. 즉 **레퍼런스 지정자**가 다르다.
- - mf4는 Base에서 **virtual**로 지정되어 있지 않다.
+- mf1은 Base에서 const였는데, Derived에서는 그렇지 않다. 즉 **상수성**이 다르다.
+- mf2는 Base에서는 int를 인자로 받는데, Derived에서는 unsigend int를 받는다. 즉 **매개변수의 타입**이 다르다.
+- mf3은 Base에서 lvalue로 지정되어있는데, Derived에서는 rvalue로 지정되어있다. 즉 **레퍼런스 지정자**가 다르다.
+- mf4는 Base에서 **virtual**로 지정되어 있지 않다.
 
  규칙이 생각보다 세세하기 때문에 충분히 실수할 수 있고, 그 실수한 결과를 잘 알기 힘든 경우도 있다. 그래서 C++11에서는 오버라이딩하고 싶은 함수에 해당 함수가 오버라이딩되었음을 명시할 수 있는 override 키워드를 제공한다.
 
@@ -123,4 +123,63 @@ public:
 override가 키워드긴 하지만 멤버 함수의 맨 뒤라는 위치에서만 키워드로 동작을 하는 것이다. 어느 상황에서나 키워드로 동작해버리면 기존에 override, final 등을 이름으로 사용하고 있던 코드에서 문제를 일으킬 수 있기 때문이다. 
 
 ## 레퍼런스 지정자(reference qualifiers)!
+
+ 위에서 레퍼런스 지정자가 어떤 개념인지는 이미 한 번 살펴보았다. 그런데 도대체 이 놈을 어디다 써 먹는 거지 싶을 수 있다. 실제로도 이걸 쓰는 상황이 그렇게 흔하진 않긴 하지만, 그래도 간혹 유용하게 쓰이는 경우가 있다. 예를 통해 살펴보자.
+
+```C++
+class Widget
+{
+public:
+    using DataType = std::vector<double>;
+
+    DataType& data() { return values; }
+
+private:
+    DataType values;
+};
+
+Widget w;
+
+auto vals1 = w.data();
+```
+
+이 때 w.data가 리턴하는 값(std::vector<double>은 lvalue이기 때문에 vals1에 복사가 된다(auto -> 값 복사). 이 경우는 원래 w 자체가 lvalue니까 사실 이게 정상적이다. 하지만 다음과 같은 경우는 어떨까?
+
+```C++
+Widget makeWidget();
+
+auto vals2 = makeWidget().data();
+```
+
+이 경우 makeWidget의 리턴값은 rvalue임에도 불구하고 data 함수의 리턴값이 lvalue이기 때문에 vals2를 초기화할 때 복사 생성자가 호출되어버린다. 그런데 makeWidget의 내부 값은 어차피 저 초기화를 끝내고 나면 사라져버릴 값인데 이 상황에서 복사 생성자가 호출되는게 좋을까? 가능하다면 rvalue를 리턴받아서 이동 생성자(move constructor)가 호출되는 편이 성능 상에 이득이 클 것이다(특히나 vector의 사이즈가 클 수록). 이럴 때 멤버 함수에 레퍼런스 지정자를 써주면 된다.
+
+```C++
+class Widget
+{
+public:
+    using DataType = std::vector<double>;
+
+    DataType& data() &
+    {
+        return values;
+    }
+
+    //rvalue이기 때문에 리턴 타입이 DataType&이 아니라 DataType이다.
+    DataType data() &&
+    {
+        return std::move(values);
+    }
+
+private:
+    DataType values;
+};
+
+Widget w;
+
+Widget makeWidget(); // factory 함수
+
+auto vals1 = w.data(); // 복사 생성자 호출
+
+auto vals2 = makeWidget().data(); // 이동 생성자 호출
+```
 
