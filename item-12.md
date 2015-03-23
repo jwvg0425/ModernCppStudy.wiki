@@ -38,7 +38,7 @@ makeWidget().doWork(); //makeWidget()의 리턴값은 rvalue이므로 doWork() &
 
 ## override
 
- 어쨌건 오버로딩의 이런 규칙들 때문에 자칫하면 미묘한 코딩 실수가 전혀 의도하지 않은 결과를 가져올 수 있다. 
+ 어쨌건 오버라이딩의 이런 규칙들 때문에 자칫하면 미묘한 코딩 실수가 전혀 의도하지 않은 결과를 가져올 수 있다. 
 
 ```C++
 class Base
@@ -97,7 +97,7 @@ public:
 class Derived : public Base
 {
 public:
-    //오버로딩된 함수에는 굳이 virtual을 쓸 필요는 없음.
+    //오버라이딩된 함수에는 굳이 virtual을 쓸 필요는 없음.
     //물론 쓰고 싶으면 써도 된다.
     virtual void mf1() const override;
     virtual void mf2(int x) override;
