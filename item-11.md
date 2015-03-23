@@ -101,7 +101,6 @@ public:
     void processPointer(T* ptr)
     { ... }
 
-private:
     tepmlate<>
     void processPointer<void>(void*) = delete;
 };
