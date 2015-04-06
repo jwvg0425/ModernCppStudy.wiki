@@ -64,3 +64,5 @@ values.insert(it, 1998);
 이 덕분에 const_iterator를 굉장히 실용적으로 쓸 수 있게 됐다.
 
 ## template에서의 const_iterator
+
+template 등에서 container 및 유사 container 타입(예를 들자면 내장 타입(built-in type)의 배열, 서드파티 라이브러리의 컨테이너 류 타입 등)에 대해 최대한 일반적으로 동작하는 코드를 작성하고 싶을 수 있다. 이 경우 멤버 함수 begin, end 등을 쓰는 것보다 멤버가 아닌 begin, end를 쓰는게 좋다. 
