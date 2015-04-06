@@ -36,15 +36,15 @@ values.insert(static_cast<IterT>(ci), 1998);
 
 C++ 98에서의 문제점이 적나라하게 드러나 있다. 심지어 이렇게 써도 컴파일이 안 된다. C++ 98에서 iterator 대신에 const_iterator를 쓰는게 왜 이렇게 힘든지 한 번 살펴보자.
 
-### const가 아닌 container에서 const_iterator는 못 가져온다
+#### const가 아닌 container에서 const_iterator는 못 가져온다
 
 코드에서 values는 std::vector<int>이다. 이 vector에는 const 설정이 붙어있지 않기 때문에(const std::vector<int>가 아니기 때문에) const_iterator를 쉽게 가져올 방법이 없다(C++ 98). 그래서 캐스팅을 하든 values를 const형 레퍼런스로 가리킨 후 거기서 const_iterator를 가져오든 뭔가 변환 과정이 필요하다. 이 과정이 일단 코드를 복잡하게 만든다.
 
-### const가 아닌 container에는 그냥 iterator만 삽입 가능하다
+#### const가 아닌 container에는 그냥 iterator만 삽입 가능하다
 
 두번째 문제는 이렇게 해서 찾은 const_iterator를 바로 container에 삽입할 방법이 없다는 것이다. const가 아닌 container는 삽입, 삭제등의 인자로 넘기는 iterator에 const_iterator를 허용하지 않는다. 그래서 위 코드에서 다시 iterator 타입으로 캐스팅해서 넘기는 것이다.
 
-### const_iterator -> iterator는 불가능!
+#### const_iterator -> iterator는 불가능!
 
 이건 C++ 11에서도 해당되는 이야기다. const_iterator를 iterator로 캐스팅하려고 해도 이 둘을 서로 변환할 방법이 없기 때문에  여기서 컴파일 에러가 발생한다. 이런 문제들 때문에 C++ 98에서는 const_iterator를 효과적으로 사용하기가 힘들다.
 
