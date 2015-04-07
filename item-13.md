@@ -65,4 +65,33 @@ values.insert(it, 1998);
 
 ## template에서의 const_iterator
 
-template 등에서 container 및 유사 container 타입(예를 들자면 내장 타입(built-in type)의 배열, 서드파티 라이브러리의 컨테이너 류 타입 등)에 대해 최대한 일반적으로 동작하는 코드를 작성하고 싶을 수 있다. 이 경우 멤버 함수 begin, end 등을 쓰는 것보다 멤버가 아닌 begin, end를 쓰는게 좋다. 
+template 등에서 container 및 유사 container 타입(예를 들자면 내장 타입(built-in type)의 배열, 서드파티 라이브러리의 컨테이너 류 타입 등)에 대해 최대한 일반적으로 동작하는 코드를 작성하고 싶을 수 있다. 이 경우 멤버 함수 begin, end 등을 쓰는 것보다 멤버가 아닌 begin, end를 쓰는게 좋다. 라이브러리 등에서 제공하는 코드가 멤버 함수로 반드시 이런 함수를 포함하고 있으리라는 보장이 없으니까.
+
+```C++
+template<typename C, typename V>
+void findAndInsert(C& container,
+                    const V& targetVal,
+                    const V& insertVal)
+{
+    using std::cbegin;
+    using std::cend;
+
+    auto it = std::find(cbegin(container),cend(container),targetval);
+
+    container.insert(it, insertVal);
+}
+```
+
+하지만 위 코드는 C++ 14에서만 돌아간다. 왜 그랬는지는 몰라도 C++ 11에서는 멤버 함수가 아닌 cbegin, cend, rbegin, rend, crbegin, crend가 다 빠졌다.
+
+C++11에서 위와 같은 방식으로 동작하는 코드를 짜고 싶다면 아래 코드를 추가하면 된다.
+
+```C++
+template <class C>
+auto cbegin(const C& container) -> decltype(std::begin(container))
+{
+    return std::begin(container);
+}
+```
+
+컨테이너 타입이 C일 때 const C& 타입 컨테이너의 begin 리턴값을 돌려줬으니, 그 결과 값은 당연히 const_iterator가 된다. C++ 11의 비멤버 함수 begin, end는 내장 배열 타입에 대해서도 템플릿 특수화를 통해 T* const의 값을 돌려주도록 되어 있으므로 이 템플릿 함수는 내장 타입에 대해서도 잘 동작한다.
