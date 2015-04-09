@@ -1,0 +1,1 @@
+# 배타적 소유권에는 std::unique_ptr
