@@ -1,0 +1,1 @@
+# std::weak_ptr의 사용
