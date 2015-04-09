@@ -1,0 +1,1 @@
+# 공유 자원 관리에는 std::shared_ptr
