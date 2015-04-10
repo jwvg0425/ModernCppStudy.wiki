@@ -28,6 +28,7 @@ Modern C++을 스터디한 내용을 정리한 자료입니다.
 [[std::forward]]  
 [[Closure]]  
 [[proxy class]]  
+[[unique_ptr의 내부 구현]]  
 
 ### 교수님이 공부해보라고 하신 것들
 
