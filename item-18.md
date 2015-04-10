@@ -182,7 +182,7 @@ std::unique_ptr<Investment, void(*)(Investment*)>
 makeInvestment(Ts&&... args);
 ```
 
->이 부분 굉장히 신기해서 unique_ptr 헤더 파일을 좀 뒤져봤는데, 기본적으로 stateless lambda expression은 size가 0이다. 이걸 이용해서 size가 0인 custom deleter가 타입 인자로 들어왔을 때에는 해당 custom deleter를 내부적인 멤버로 저장하는게 아니라 그걸 private으로 상속받은 후 거기에 저장해야할 pointer 멤버를 하나 더해 관리하는 방식으로 구현. 이게 TMP를 이용한 것 같은데 아직 TMP를 잘 몰라서 그런지 코드에 이해가 안 가는 부분이 많긴 한데 대충 이런 개념으로 구현해서 stateless lambda expression을 이용할 경우 size에 변화가 생기지 않는 것 같다. 관련 내용이 더 궁금하면 [[unique_ptr 내부 구조]]를 참조. 아는 만큼만 정리해둠..
+>이 부분 굉장히 신기해서 unique_ptr 헤더 파일을 좀 뒤져봤는데, 기본적으로 stateless lambda expression은 size가 0이다. 이걸 이용해서 size가 0인 custom deleter가 타입 인자로 들어왔을 때에는 해당 custom deleter를 내부적인 멤버로 저장하는게 아니라 그걸 private으로 상속받은 후 거기에 저장해야할 pointer 멤버를 하나 더해 관리하는 방식으로 구현. 이게 TMP를 이용한 것 같은데 아직 TMP를 잘 몰라서 그런지 코드에 이해가 안 가는 부분이 많긴 한데 대충 이런 개념으로 구현해서 stateless lambda expression을 이용할 경우 size에 변화가 생기지 않는 것 같다. 관련 내용이 더 궁금하면 [[unique_ptr 내부 구현]]을 참조. 아는 만큼만 정리해둠..
 
 만약 custom deleter가 엄청난 양의 state를 가지고 있을 경우 std::unique_ptr의 크기도 어마어마해질 것이다. 보통 이런 경우는 설계가 잘못된 것이므로 설계를 바꾸는 편이 낫다.
 
