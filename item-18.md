@@ -186,7 +186,7 @@ makeInvestment(Ts&&... args);
 
 만약 custom deleter가 엄청난 양의 state를 가지고 있을 경우 std::unique_ptr의 크기도 어마어마해질 것이다. 보통 이런 경우는 설계가 잘못된 것이므로 설계를 바꾸는 편이 낫다.
 
-std::unique_ptr은 두 가지 형태를 갖고 있다. 하나는 std::unique_ptr<T>이고, 다른 하나는 std::unique_ptr<T[]>이다. 대상이 단일 객체일 경우 delete를 이용해서 파괴하고 배열일 경우 delete[]를 이용한다. 그 외에도 std::unique_ptr<T[]>은 [] 연산자를 제공하고 std::unique_ptr<T>의 경우 * 연산과 -> 연산을 제공하는 등의 편의성도 있다. 근데 std::unique_ptr<T[]>의 경우 별로 쓸 일이 없을 것이다. std::vector나 std::array, std::string같이 배열에 대해선 더 안정적이고 유용한 녀석들이 이미 존재하기 때문이다.
+std::unique_ptr은 두 가지 형태를 갖고 있다. 하나는 ```std::unique_ptr<T>```이고, 다른 하나는 ```std::unique_ptr<T[]>```이다. 대상이 단일 객체일 경우 delete를 이용해서 파괴하고 배열일 경우 delete[]를 이용한다. 그 외에도 ```std::unique_ptr<T[]>```은 [] 연산자를 제공하고 ```std::unique_ptr<T>```의 경우 * 연산과 -> 연산을 제공하는 등의 편의성도 있다. 근데 ```std::unique_ptr<T[]>```의 경우 별로 쓸 일이 없을 것이다. std::vector나 std::array, std::string같이 배열에 대해선 더 안정적이고 유용한 녀석들이 이미 존재하기 때문이다.
 
  std::unique_ptr의 또다른 장점은 이게 std::shared_ptr과 호환이 된다는 점이다.
 
