@@ -45,7 +45,7 @@ processWidget(std::shared_ptr<Widget>(new Widget),
 
 놀랍게도 이런 방식의 호출은 자원 누수(resource leak)를 일으킬 위험을 내포하고 있다. std::shared_ptr을 쓰는데 왜 그런 걸까? 그 이유는 바로 ***컴파일러의 코드 번역 순서**때문이다. 당연한 이야기지만 함수가 호출되기 전에 해당 함수의 인자로 넘어가는 것들이 먼저 다 계산이 되어야한다. 위 코드의 경우 아래 세 가지 요소가 먼저 계산이 된 다음 함수의 호출이 일어나야한다.
 
- - ***new Widget***이 수행되고, 그 결과로 Widget이 반드시 힙 위에 올라가 있어야한다.
+ - new Widget이 수행되고, 그 결과로 Widget이 반드시 힙 위에 올라가 있어야한다.
  - std::shared_ptr<Widget>의 생성자가 new로 생성된 자원의 포인터를 관리하기 위해 호출되어야한다.
  - computePriority가 수행되어야한다.
 
