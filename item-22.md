@@ -239,3 +239,25 @@ Impl 구조체는 자동으로 생성되는 복사 생성자 및 복사 대입 �
 
 ## std::shared_ptr은 어떨까?
 
+ Widget 클래스가 Impl 구조체에 대한 배타적 소유권을 갖고 있으므로 std::unique_ptr을 쓰는게 자연스럽고, 그래서 std::unique_ptr을 써서 구현을 했지만, 만약 여기 std::shared_ptr을 쓴다면 어떨까? 재미 삼아 한 번 고려해봄직한 주제다.
+
+```C++
+class Widget
+{
+public:
+    Widget();
+
+private:
+    struct Impl;
+    std::shared_Ptr<Impl> pImpl;
+
+//사용
+
+Widget w1;
+auto w2(std::move(w1));
+w1 = std::move(w2);
+};
+```
+
+놀랍게도 std::shared_ptr을 이용할 경우 std::unique_ptr을 이용할 때와는 다르게 기본 생성하는 함수들을 그대로 내버려둬도(구현부를 Impl 구조체보다 아래 두는 등의 처리를 하지 않아도) 제대로 컴파일되고 결과도 이상하지 않게 잘 동작한다.
+ std::unique_ptr과 std::shared_ptr의 이런 차이가 발생하는 가장 큰 이유는, std::unique_ptr의 타입에는 custom deleter의 타입이 포함되지만 std::shared_ptr의 타입에는 포함되지 않는다는 것이다. std::unique_ptr은 타입에 deleter의 타입이 포함되기 때문에 컴파일러가 자동으로 함수들을 생성할 때 불완전한 타입이 포함되어 있으면 안 된다. 반면 std::shared_ptr은 deleter의 타입이 자신의 타입에 포함되지 않기 때문에 컴파일러가 자동으로 함수를 생성할 때 deleter의 타입이 불완전해도 괜찮다.
