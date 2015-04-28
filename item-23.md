@@ -95,4 +95,30 @@ Annotation에서 멤버를 초기화할 때 std::move(text)의 결과로 text는
 
 ## std::forward
 
-std::forward의 경우도 std::move와 그리 큰 차이는 없다. 다만 std::forward의 경우는 std::move와는 다르게 조건부로 rvalue reference로 캐스팅할 뿐이다.
+std::forward의 경우도 std::move와 그리 큰 차이는 없다. 다만 std::forward의 경우는 std::move와는 다르게 조건부로 rvalue reference로 캐스팅할 뿐이다. std::forward는 다음과 같이 universal reference 인자를 다른 함수로 전달하는 함수 템플릿에서 많이 쓰인다.
+
+```C++
+//lvalue, rvalue에 따라 다른 동작을 하는 함수
+void process(const Widget& lvalArg);
+void process(Widget&& rvalArg);
+
+template<typename T>
+void logAndProcess(T&& param)
+{
+    auto now = 
+        std::chrono::system_clock::now();
+
+    makeLogEntry("calling 'process'", now);
+    process(std::forward<T>(param));
+}
+
+//lvalue, rvalue 넘긴 인자에 따라 다른 process가 호출되어야 한다.
+logAndProcess(w);
+logAndProcess(std::move(w));
+```
+
+위와 같은 상황에서 std::forward는 넘어온 인자가 lvalue냐 rvalue냐에 따라 process에 적절한 인자를 넘겨주는 역할을 한다. 만약 std::forward<T> 없이 param을 그냥 넘긴다면, 기본적으로 param은 함수의 인자고 따라서 lvalue이므로(이름이 있다) 무조건 lvalue를 인자로 받는 process가 호출이 될 것이다. 따라서 인자로 넘어온 param이 rvalue로 초기화 됐을 때만 rvalue reference로 캐스팅하고 그렇지 않으면 캐스팅하지 않아야한다. std::forward가 하는 일이 바로 이 것이다. std::forward는 인자가 rvalue로 초기화되었을 때에만 rvalue로 캐스팅해준다.
+
+std::forward는 인자로 넘어온 값이 rvalue로 초기화되었는지 아닌지를 판단하기 위해 template의 타입 인자 T를 활용한다. 이 T 타입 안에 인자로 넘어온 값이 rvalue인지 아닌지 판단할 수 있는 정보가 들어있고, std::forward는 그걸 이용해서 판단을 하는 것이다(그래서 std::forward의 템플릿 타입 인자로 T를 넘겨준다). 정확한 내용은 [[item 28]]에서 다룬다.
+
+그런데 잘 생각해보면 어차피 둘 다 rvalue reference로 캐스팅하는게 목적이고, std::forward의 경우 타입 인자로 값 타입이 넘어오면 rvalue reference로 캐스팅을 해준다. 그러면 std::move를 쓰는 부분에 std::forward를 써도 잘 동작하지 않을까? 기술적으로만 따지면 아무런 차이가 없고 실제로도 잘 동작한다고 한다. 하지만 이 두 가지를 적절히 잘 분리해서 쓰는게 훨씬 깔끔하고 가독성도 좋다. std::move는 이름 그대로 move를 위한 준비를 하는것이고, std::forward는 원래 lvalue냐 rvalue냐에 따라 다른 함수로 적절히 객체를 넘기는(pass, forward) 역할을 하는 것이므로 둘을 잘 구분해서 쓰는게 훨씬 좋을 것이다.
