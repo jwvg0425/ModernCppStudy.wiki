@@ -26,7 +26,7 @@ int (*ptr)(float) = convert; //convert<int, float>(float) 인스턴스화
 
 ## Template Argument Substitution
 
-함수 템플릿의 인스턴스화를 통해 모든 템플릿 인자가 결정된 다음에는 Template Argument Substitution 과정을 거친다. Template Argument Substitution은 함수의 매개변수 리스트(parameter list)에 쓰인 모든 템플릿 매개변수(template parameter)를 거기에 해당하는 템플릿 인자(template argument)로 대체하는 과정이다. 말하자면 해당 템플릿을 어떤 함수로 만들어야할지 알아냈으니 이제 실제로 그 함수를 만들어내는 과정인 것이다. 템플릿 매개변수와 인자 사이의 차이가 좀 헷갈릴 수 있는데 일반적인 함수에서 말하는 매개변수와 인자 사이의 관계와 비슷한 의미다. 이를테면 ```template<typename T, typename F>``` 여기서 T, F가 매개변수(parameter)이고, 여기서 T가 int, F가 char로 추론됐다면 이 int와 char이 각각 인자(argument)가 되는 것이다. 이 Substitution 과정은 보통 위의 Deduction 과정과 묶여서 한 번에 언급된다.
+함수 템플릿의 인스턴스화를 통해 모든 템플릿 인자가 결정된 다음에는 Template Argument Substitution 과정을 거친다. Template Argument Substitution은 함수의 매개변수 리스트(parameter list)에 쓰인 모든 템플릿 매개변수(template parameter)를 거기에 해당하는 템플릿 인자(template argument)로 대체하는 과정이다. 말하자면 해당 템플릿을 어떤 함수로 만들어야할지 알아냈으니 이제 실제로 그 함수를 만들어내는 과정인 것이다. 템플릿 매개변수와 인자 사이의 차이가 좀 헷갈릴 수 있는데 일반적인 함수에서 말하는 매개변수와 인자 사이의 관계와 비슷한 의미다. 이를테면 ```template<typename T, typename F>``` 여기서 T, F가 매개변수(parameter)이고, 여기서 T가 int, F가 char로 추론됐다면 이 int와 char이 각각 인자(argument)가 되는 것이다.
 
 ```C++
 template <typename T>
