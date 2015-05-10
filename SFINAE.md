@@ -134,14 +134,14 @@ bool test1 = is_class<int>::value; //false
 bool test2 = is_class<Widget>::value; //true
 ```
 
-SFINAE의 유용한 활용중 하나가 될 수 있는 예제다. is_class<int>::value 에서 value가 어떤식으로 결정되는지 한 번 짚어보자. 우선 타입 T가 int이므로 test<T>(0)은 test<int>(0);이 된다. 여기서 substitution 과정을 거치면, 두 개의 멤버 함수 템플릿은
+SFINAE의 유용한 활용중 하나가 될 수 있는 예제다. is_class<int>::value 에서 value가 어떤식으로 결정되는지 한 번 짚어보자. 우선 타입 T가 int이므로 ```test<T>(0)```은 ```test<int>(0);```이 된다. 여기서 substitution 과정을 거치면, 두 개의 멤버 함수 템플릿은
 
 ```C++
 static yes& test(int int::*);
 static no& test(...);
 ```
 
-이 된다. 여기서 첫번째, int int::* 에서 int는 클래스가 아니므로 멤버에 대한 포인터를 만들 수 없다. 여기서 substitution failure가 일어나고, 두 번째 함수가 선택되는 것이다(가변 인수 함수는 모든 인자를 받아들일 수 있으므로, 첫번째에서 실패하면 무조건 두번째가 선택된다). 그 결과 test<int>(0)의 리턴 값은 no&가 되는데, no 타입의 size와 yes 타입의 size는 서로 다르므로 value 값은 false가 되는 것이다. 반면 test<Widget>(0)의 경우 int Widget::*은 Widget의 멤버에 대한 타당한 포인터이므로 substitution failure가 일어나지 않는다. 이 때 가변 인수 함수보다는 그렇지 않은 함수가 오버로딩에서 더 우선순위가 높으므로 value 값이 true가 나오게 되는 것이다.
+이 된다. 여기서 첫번째, int int::* 에서 int는 클래스가 아니므로 멤버에 대한 포인터를 만들 수 없다. 여기서 substitution failure가 일어나고, 두 번째 함수가 선택되는 것이다(가변 인수 함수는 모든 인자를 받아들일 수 있으므로, 첫번째에서 실패하면 무조건 두번째가 선택된다). 그 결과 ```test<int>(0)```의 리턴 값은 no&가 되는데, no 타입의 size와 yes 타입의 size는 서로 다르므로 value 값은 false가 되는 것이다. 반면 ```test<Widget>(0)```의 경우 int Widget::*은 Widget의 멤버에 대한 타당한 포인터이므로 substitution failure가 일어나지 않는다. 이 때 가변 인수 함수보다는 그렇지 않은 함수가 오버로딩에서 더 우선순위가 높으므로 value 값이 true가 나오게 되는 것이다.
 
 ### Expression SFINAE
 
