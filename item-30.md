@@ -53,7 +53,7 @@ perfect forwarding에 실패하는 모든 케이스는 동일한 이유를 가�
  - **컴파일러가 타입을 추론할 수 없는 경우** fwd의 매개변수 중 일부의 타입을 추론할 수 없는 경우다. 이 경우 컴파일에 실패하게 된다.
  - **컴파일러가 잘못된 타입을 추론하는 경우** fwd의 매개변수 중 일부의 타입을 잘못 추론하는 경우다. 무슨 뜻이냐면 잘못 추론된 타입으로 인스턴스화된 함수 템플릿이 컴파일 될 수 없거나, fwd에서 추론한 타입을 이용한 함수 f의 호출이 직접 f를 호출하는 것과 다른 결과를 내는 경우를 말하는 것이다. 만약 f가 오버로딩된 함수라면 fwd에서 추론을 잘못했을 때 이상한 오버로딩 함수가 호출될 수 있다.
 
-fwd({1,2,3}) 코드에서, 문제는 braced initializer가 std::initializer_list로 선언되지 않았다는 것이다. 이 경우 컴파일러는 이 타입을 추론할 수 없다. 하지만 [[item 2]]에서 설명했듯이 auto의 경우 braced initializer를 std::initializer_list로 추론해낸다. 이렇게 auto를 이용해서 원하는 호출이 가능하긴 하다.
+fwd({1,2,3}) 코드에서, 문제는 braced initializer가 std::initializer_list로 선언되지 않았다는 것이다. 이 경우 컴파일러는 이 타입을 추론할 수 없다. 하지만 [[item 1,2]]에서 설명했듯이 auto의 경우 braced initializer를 std::initializer_list로 추론해낸다. 이렇게 auto를 이용해서 원하는 호출이 가능하긴 하다.
 
 ```C++
 auto il = { 1, 2, 3 };
