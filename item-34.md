@@ -5,7 +5,7 @@ C++11에서 거의 대부분의 경우 std::bind보다는 람다 표현식을 �
 ```C++
 using Time = std::chrono::steady_clock::time_point;
 
-enum class Sount { Beep, Siren, Whistle };
+enum class Sound { Beep, Siren, Whistle };
 
 using Duration = std::chrono::steady_clock::duration;
 
