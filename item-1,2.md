@@ -219,11 +219,11 @@ f(expr); // expr로부터 ParamType과 T를 추론해내서 동작한다.
 
 위와 같은 형태의 함수 템플릿을 바탕으로 두 개의 타입 T와 ParamType이 어떻게 추론되는지 살펴볼 것이다. 이 때 크게 3가지 경우로 나누어 살펴볼 수 있다.
 
- - ParamType이 포인터이거나 참조 타입이지만 전역 참조(universal reference)는 아닌 경우
- - ParamType이 전역 참조인 경우
+ - ParamType이 포인터이거나 참조 타입이지만 universal reference는 아닌 경우
+ - ParamType이 universal reference인 경우
  - ParamType이 참조도 포인터도 아닌 경우
 
-#### Case 1. ParamType이 포인터이거나 참조 타입이지만 전역 참조는 아닌 경우
+#### Case 1. ParamType이 포인터이거나 참조 타입이지만 universal reference는 아닌 경우
 
  이 경우 타입 추론은 다음과 같이 동작한다.
 
@@ -277,9 +277,9 @@ f(&x); //T는 int, 매개 변수의 타입은 int* 이다.
 f(px); //T는 const int, 매개 변수의 타입은 const int* 이다.
 ```
 
-#### Case 2. ParamType이 전역 참조인 경우
+#### Case 2. ParamType이 universal reference인 경우
 
- 전역 참조 매개변수를 갖고 있는 템플릿 함수는 매개변수를 T&&형태로 선언한다. 형태는 rvalue reference와 동일하지만 lvalue가 인자로 넘어갈 때 rvalue reference랑은 다르게 동작한다.
+ universal reference 매개변수를 갖고 있는 템플릿 함수는 매개변수를 T&&형태로 선언한다. 형태는 rvalue reference와 동일하지만 lvalue가 인자로 넘어갈 때 rvalue reference랑은 다르게 동작한다.
 
  정확한 타입 추론 과정은 다음과 같다.
 
@@ -359,7 +359,7 @@ f(name); // T의 타입은 const char[13].
          // 매개 변수의 타입은 const char(&)[13] (배열의 참조)으로 추론된다.
 ```
 
-템플릿이 전역 참조인 경우는 어떨까? 위 case 2에 언급된 것과 거의 같은 과정을 거친다. 배열 자체는 lvalue이므로 T의 타입과 매개 변수의 타입 모두 참조형으로 추론된다.
+템플릿이 universal reference인 경우는 어떨까? 위 case 2에 언급된 것과 거의 같은 과정을 거친다. 배열 자체는 lvalue이므로 T의 타입과 매개 변수의 타입 모두 참조형으로 추론된다.
 
 ```C++
 template<typename T>
