@@ -52,7 +52,6 @@ const int c = 3; // const lvalue. 값을 수정할 수 없지만 lvalue다.
 
 a(); //rvalue.
 b(); //const rvalue. 
-c(); //lvalue
 ```
 
 ## reference
