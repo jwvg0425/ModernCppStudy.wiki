@@ -15,7 +15,7 @@ Modern C++을 스터디한 내용을 정리한 자료입니다.
 [[item 11]] - deleted function  
 [[item 12]] - override  
 [[item 13]] - const_iterator  
-[[item 14]] - 예외를 던지지 않는 함수에는 noexcept를 명시해주자
+[[item 14]] - 예외를 던지지 않는 함수에는 noexcept를 명시해주자  
 [[item 15]] -   
 [[item 16]] - const 멤버함수는 thread safe  
 [[item 17]] - special member function  
