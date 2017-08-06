@@ -94,7 +94,7 @@ f<Widget>(k); //첫번째 템플릿 함수 호출
 void f(int::type a);  
 void f(int a);
 
-둘 중에 어떤 함수가 호출될 지를 결정해야한다는 것이다. 그런데 뭔가 이상하다. void f(int::type a); 이게 문법적으로 말이 되는가? 이런 원형을 가진 함수를 그냥 작성했다면 얄짤없이 컴파일 에러를 내뱉었을 것이다. 즉, 이 substitution은 정상적인 substitution이 아니다. Substitution에 ***실패(failure)***한 것이다. 여기서 SFINAE의 의미가 드러난다. SFINAE는 Substitution의 실패가 에러가 아님을 뜻하는 말이라고 했다. 즉, 이와 같은 경우에 컴파일러는 이를 에러로 처리하지 않고 단순히 overload set(오버로딩에서 호출될 수 있는 후보 함수 목록)으로부터 substitution에 실패한 함수를 제외해버린다. 이로 인해 실제 호출될 수 있는 후보 함수 목록에는
+둘 중에 어떤 함수가 호출될 지를 결정해야한다는 것이다. 그런데 뭔가 이상하다. void f(int::type a); 이게 문법적으로 말이 되는가? 이런 원형을 가진 함수를 그냥 작성했다면 얄짤없이 컴파일 에러를 내뱉었을 것이다. 즉, 이 substitution은 정상적인 substitution이 아니다. Substitution에 **실패(failure)**한 것이다. 여기서 SFINAE의 의미가 드러난다. SFINAE는 Substitution의 실패가 에러가 아님을 뜻하는 말이라고 했다. 즉, 이와 같은 경우에 컴파일러는 이를 에러로 처리하지 않고 단순히 overload set(오버로딩에서 호출될 수 있는 후보 함수 목록)으로부터 substitution에 실패한 함수를 제외해버린다. 이로 인해 실제 호출될 수 있는 후보 함수 목록에는
 
 void f(int a);
 
@@ -181,7 +181,7 @@ struct enable_if<true, T>
 };
 ```
 
-std::enable_if가 실제로 어떤 형태로 활용되는지는 [[item 27]]에 잘 설명되어 있다. 간단히 요약하자면 위 Type SFINAE에서 ***스코프 지정 연산(::)에서 지정된 스코프 내에 존재하지 않는 타입을 사용한 경우***를 활용하여 ```enable_if<true>::type```은 존재하지만 ```enable_if<false>::type```은 존재하지 않으므로 이를 바탕으로 특정한 경우에만 함수 템플릿을 사용할 수 있도록 만드는 것이다.
+std::enable_if가 실제로 어떤 형태로 활용되는지는 [[item 27]]에 잘 설명되어 있다. 간단히 요약하자면 위 Type SFINAE에서 **스코프 지정 연산(::)에서 지정된 스코프 내에 존재하지 않는 타입을 사용한 경우**를 활용하여 ```enable_if<true>::type```은 존재하지만 ```enable_if<false>::type```은 존재하지 않으므로 이를 바탕으로 특정한 경우에만 함수 템플릿을 사용할 수 있도록 만드는 것이다.
 
 ```C++
 template<typename T, 
