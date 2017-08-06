@@ -68,7 +68,7 @@ f(l); //void f(double b) 함수 호출
 
 ## SFINAE
 
-드디어 SFINAE다. SFINAE는 앞에서도 말했지만 ***Substitution Failure Is Not An Error***의 줄임말이다. 여기서 Substitution은 앞에서 말한 Template Argument Substitution을 가리키는 것이다. 즉, Template Argument Substitution을 수행하는 과정에서 Substitution이 실패했다 하더라도 그건 컴파일 에러가 아니라는 것이다. 예제를 통해 이게 무슨 의미인지 살펴보자.
+드디어 SFINAE다. SFINAE는 앞에서도 말했지만 **Substitution Failure Is Not An Error**의 줄임말이다. 여기서 Substitution은 앞에서 말한 Template Argument Substitution을 가리키는 것이다. 즉, Template Argument Substitution을 수행하는 과정에서 Substitution이 실패했다 하더라도 그건 컴파일 에러가 아니라는 것이다. 예제를 통해 이게 무슨 의미인지 살펴보자.
 
 ```C++
 template<typename T>
