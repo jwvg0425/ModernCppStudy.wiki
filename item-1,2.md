@@ -270,7 +270,7 @@ f(rx); // T는 int, 매개 변수의 타입은 const int&이다.
 template<typename T>
 void f(T* param);
 
-const int px = &x;
+const int* px = &x;
 
 f(&x); //T는 int, 매개 변수의 타입은 int* 이다.
 f(px); //T는 const int, 매개 변수의 타입은 const int* 이다.
